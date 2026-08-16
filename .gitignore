@@ -1,0 +1,32 @@
+# env
+.venv/
+.env
+.env.*
+
+# data
+data/raw/
+data/matched/
+data/processed/
+data/*.json
+data/*.csv
+!data/matched/template.csv
+!data/matched/seed_clusters.csv
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+dist/
+build/
+
+# node / dash
+node_modules/
+.next/
+out/
+
+# misc
+.DS_Store
+*.log
+secrets/

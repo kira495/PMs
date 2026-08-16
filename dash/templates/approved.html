@@ -1,0 +1,36 @@
+{% extends "page.html" %}
+{% block body %}
+{% if not rows %}
+<div class="empty">
+  no approvals yet — review pending matches and click a grade button
+</div>
+{% else %}
+{% for a in rows %}
+<div class="row grade-{{ a.grade }} approved-row">
+  <div class="head">
+    <span class="badge">approved</span>
+    <span class="grade {{ a.grade }}">{{ a.grade }}</span>
+    <span class="tag">{{ a.query_venue }} · {{ a.target_venue }}</span>
+    {% if a.cluster_name %}
+    <span class="tag">{{ a.cluster_name }}</span>
+    {% endif %}
+    {% if a.attribution_tag %}
+    <span class="tag {{ a.attribution_tag }}">{{ a.attribution_tag }}</span>
+    {% endif %}
+    <span class="sim">{{ a.approved_at }}</span>
+  </div>
+  <div class="body">
+    <div class="side">
+      <h4>{{ a.query_venue }} · {{ a.query_external_id }}</h4>
+    </div>
+    <div class="side">
+      <h4>{{ a.target_venue }} · {{ a.target_external_id }}</h4>
+    </div>
+  </div>
+  {% if a.notes %}
+  <div class="div-meta">note: {{ a.notes }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

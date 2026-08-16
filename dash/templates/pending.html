@@ -1,0 +1,59 @@
+{% extends "page.html" %}
+{% block body %}
+{% if not rows %}
+<div class="empty">
+  no pending matches — run <code>python -m match.engine</code> first
+</div>
+{% else %}
+{% for p in rows %}
+{% set p_key = approved_key(p) %}
+<div class="row grade-{{ p.grade }}{% if p_key in approved_keys %} approved-row{% endif %}">
+  <div class="head">
+    <span class="grade {{ p.grade }}">{{ p.grade }}</span>
+    <span class="tag">{{ p.query_venue }} · {{ p.target_venue }}</span>
+    {% if p.diffs %}
+    <span class="diffs">
+      {% for k, v in p.diffs.items() %}
+      <span title="{{ v }}">{{ k }}</span>
+      {% endfor %}
+    </span>
+    {% endif %}
+    <span class="sim">sim {{ p.similarity }} · {{ p.encoder }}</span>
+  </div>
+  <div class="body">
+    <div class="side">
+      <h4>{{ p.query_venue }} · {{ p.query_external_id }}</h4>
+      <p class="q">{{ p.query_question }}</p>
+      <div class="rules">{{ p.rules_text_a or '—' }}</div>
+    </div>
+    <div class="side">
+      <h4>{{ p.target_venue }} · {{ p.target_external_id }}</h4>
+      <p class="q">{{ p.target_question }}</p>
+      <div class="rules">{{ p.rules_text_b or '—' }}</div>
+    </div>
+  </div>
+  <form class="footer" method="post" action="/approve">
+    <input type="hidden" name="query_venue" value="{{ p.query_venue }}">
+    <input type="hidden" name="query_external_id" value="{{ p.query_external_id }}">
+    <input type="hidden" name="target_venue" value="{{ p.target_venue }}">
+    <input type="hidden" name="target_external_id" value="{{ p.target_external_id }}">
+    <input type="hidden" name="encoder" value="{{ p.encoder }}">
+    <input type="hidden" name="similarity" value="{{ p.similarity }}">
+    <input class="input" name="cluster_name"
+           placeholder="cluster name (slug)" autocomplete="off">
+    <input class="input" name="attribution_tag"
+           placeholder="attribution (optional)" autocomplete="off">
+    <input class="input" name="notes"
+           placeholder="note (optional)" autocomplete="off">
+    <button class="btn exact" type="submit" name="grade" value="Exact">Exact</button>
+    <button class="btn near"  type="submit" name="grade" value="Near">Near</button>
+    <button class="btn corr"  type="submit" name="grade" value="Correlated">Correlated</button>
+    <button class="btn reject" type="submit" name="grade" value="Reject">Reject ✕</button>
+    {% if p_key in approved_keys %}
+    <span class="badge">approved</span>
+    {% endif %}
+  </form>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

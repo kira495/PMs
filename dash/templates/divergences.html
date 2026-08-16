@@ -1,0 +1,57 @@
+{% extends "page.html" %}
+{% block body %}
+{% if not rows %}
+<div class="empty">
+  no above-threshold divergences — run <code>python -m match.divergence</code>.
+  For testing: lower MIN_SPREAD / MIN_EXECUTABLE_USD in
+  <code>match/divergence.py</code> to see synthetic data flow through.
+</div>
+{% else %}
+{% for d in rows %}
+<div class="row grade-{{ d.grade }}">
+  <div class="head">
+    <span class="tag {{ d.attribution_tag }}">{{ d.attribution_tag }} · {{ d.grade }}</span>
+    <span style="color: var(--accent); font-weight: 700;">
+      {{ "%.1f"|format(d.residual_spread * 100) }}pts
+    </span>
+    <span style="color: var(--dim);">·</span>
+    <span>${{ "{:,}".format(d.executable_size_usd | int) }} executable</span>
+    <span style="color: var(--dim);">·</span>
+    <span style="color: var(--warn);">
+      persist {{ d.persistence }}/{{ persistence_required }}
+    </span>
+  </div>
+  <div class="body">
+    <div class="side">
+      <h4>{{ d.venue_a }} · {{ d.external_id_a }}</h4>
+      <p class="q">{{ d.question_a }}</p>
+      <div class="div-meta">
+        fair_prob = <strong>{{ d.fair_prob_a }}</strong>
+      </div>
+    </div>
+    <div class="side">
+      <h4>{{ d.venue_b }} · {{ d.external_id_b }}</h4>
+      <p class="q">{{ d.question_b }}</p>
+      <div class="div-meta">
+        fair_prob = <strong>{{ d.fair_prob_b }}</strong>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <form method="post" action="/approve">
+      <input type="hidden" name="query_venue" value="{{ d.venue_a }}">
+      <input type="hidden" name="query_external_id" value="{{ d.external_id_a }}">
+      <input type="hidden" name="target_venue" value="{{ d.venue_b }}">
+      <input type="hidden" name="target_external_id" value="{{ d.external_id_b }}">
+      <input type="hidden" name="encoder" value="divergence-{{ d.attribution_tag }}">
+      <input type="hidden" name="similarity" value="0">
+      <input type="hidden" name="grade" value="{{ d.grade }}">
+      <input class="input" name="cluster_name"
+             placeholder="cluster name" value="{{ d.cluster_id }}">
+      <button class="btn exact" type="submit">approve as-is →</button>
+    </form>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

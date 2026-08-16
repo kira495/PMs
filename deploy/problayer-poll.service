@@ -1,0 +1,22 @@
+# systemd units for The Probability Layer poller.
+# Drop into ~/.config/systemd/user/ (or /etc/systemd/system/ for system),
+# `systemctl --user daemon-reload`, then:
+#   systemctl --user enable --now problayer-poll.timer
+#
+# The timer fires the service every 2 minutes; the service runs ONE tick then exits.
+# Cadence lives in the timer, not in Python — keep the polling code boring and stateless.
+
+[Unit]
+Description=The Probability Layer — polling tick
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/rahul/PMs
+Environment=PYTHONPATH=/home/rahul/PMs
+EnvironmentFile=-/home/rahul/PMs/.env
+ExecStart=/home/rahul/PMs/.venv/bin/python -m ingest.poll --venues polymarket,hyperliquid,kalshi
+StandardOutput=append:/home/rahul/PMs/data/poll.log
+StandardError=append:/home/rahul/PMs/data/poll.log
+TimeoutStartSec=180

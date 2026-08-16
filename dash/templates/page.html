@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The Probability Layer — review</title>
+<link rel="stylesheet" href="/static/review.css">
+</head>
+<body>
+<header>
+  <h1>⌁ Probability Layer · review</h1>
+  <span class="meta">{{ meta }}</span>
+  <nav>
+    <a href="/pending"
+       class="{% if tab == 'pending' %}active{% endif %}">
+      pending ({{ counts.pending }})
+    </a>
+    <a href="/divergences"
+       class="{% if tab == 'divergences' %}active{% endif %}">
+      divergences ({{ counts.divergences }})
+    </a>
+    <a href="/alerts"
+       class="{% if tab == 'alerts' %}active{% endif %}">
+      alerts ({{ counts.alerts }})
+    </a>
+    <a href="/approved"
+       class="{% if tab == 'approved' %}active{% endif %}">
+      approved ({{ counts.approved }})
+    </a>
+  </nav>
+</header>
+<main>
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>
